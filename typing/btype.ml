@@ -281,6 +281,18 @@ let () =
   Defined_later.Fun.define_exn Mode.add_to_pool_later (fun v ~level ->
       add_to_mode_pool ~level v)
 
+let pool_eq : (Mode.Pool.t, pool) Stdlib.Type.eq = Mode.Pool.define_exn ()
+
+let () =
+  let Stdlib.Type.Equal = pool_eq in
+  Defined_later.Fun.define_exn Mode.pool_of_level_later
+    (fun level : Mode.Pool.t -> pool_of_level level !pool_stack);
+  Defined_later.Fun.define_exn Mode.add_to_pool_in_later
+    (fun (pool : pool) v ->
+      let level = Mode.var_level v in
+      if level < generic_level && level > lowest_level
+      then pool.modes <- v :: pool.modes)
+
 let add_to_ivar_pool ~level ty =
   let pool = pool_of_level level !pool_stack in
   pool.tivars <- ty :: pool.tivars
