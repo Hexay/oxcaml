@@ -40,6 +40,7 @@ let shape = ref false
 let index = ref false
 let decls = ref false
 let uid_deps = ref false
+let global_refs = ref false
 
 module Magic_number = Misc.Magic_number
 module String = Misc.Stdlib.String
@@ -161,6 +162,86 @@ let print_cma_infos (lib : Cmo_format.library) =
   List.iter print_spaced_string (List.rev_map dllib lib.lib_dllibs);
   printf "\n";
   List.iter print_cmo_infos lib.lib_units
+
+let global_refs_of_signature sg =
+  let globals = ref Global_module.Name.Set.empty in
+  let it_path path =
+    List.iter
+      (fun id ->
+        Option.iter
+          (fun global ->
+            globals := Global_module.Name.Set.add global !globals)
+          (Ident.to_global id))
+      (Path.heads path)
+  in
+  let it_ldd_node node =
+    let it_name (name : Types.Rigid_name.t) =
+      (match name with
+       | Atom { constr = path; arg_index = _ } | KAtom path -> it_path path
+       | Param _ | Provenance _ | Unknown _ -> ());
+      Types.Ldd.node_of_var (Types.Ldd.rigid name)
+    in
+    ignore (Types.Ldd.map_rigid it_name node : Types.Ldd.node)
+  in
+  let it_ikind (ikind : Types.type_ikind) =
+    match ikind with
+    | No_constructor_ikind _ -> ()
+    | Constructor_ikind { base; coeffs } ->
+      it_ldd_node base;
+      Array.iter it_ldd_node coeffs
+  in
+  Types.with_type_mark (fun mark ->
+    let super = Btype.type_iterators mark in
+    let it_with_bounds (type l r) (it : Btype.type_iterators_full)
+          (with_bounds : (l * r) Types.with_bounds) =
+      match with_bounds with
+      | No_with_bounds -> ()
+      | With_bounds tys ->
+        Seq.iter
+          (fun (ty, _) -> it.it_type_expr it ty)
+          (Types.With_bounds_types.to_seq tys)
+    in
+    let it_jkind (type l r) it (jkind : (l * r) Types.jkind) =
+      (match jkind.jkind.base with
+       | Kconstr (path, _, _) -> it_path path
+       | Layout _ -> ());
+      it_with_bounds it jkind.jkind.with_bounds
+    in
+    let it_do_type_expr it ty =
+      super.it_do_type_expr it ty;
+      match Types.get_desc ty with
+      | Tvar { jkind; _ } | Tunivar { jkind; _ } | Tof_kind jkind ->
+        it_jkind it jkind
+      | _ -> ()
+    in
+    let it_type_kind it (kind : Types.type_decl_kind) =
+      super.it_type_kind it kind;
+      match kind with
+      | Type_record (_, _, umc)
+      | Type_record_unboxed_product (_, _, umc)
+      | Type_variant (_, _, umc) ->
+        Option.iter
+          (fun (umc : Types.unsafe_mode_crossing) ->
+            it_with_bounds it umc.unsafe_with_bounds)
+          umc
+      | Type_abstract _ | Type_open -> ()
+    in
+    let it_type_declaration it (decl : Types.type_declaration) =
+      super.it_type_declaration it decl;
+      it_jkind it decl.type_jkind;
+      it_ikind decl.type_ikind
+    in
+    let it =
+      { super with it_path; it_do_type_expr; it_type_kind; it_type_declaration }
+    in
+    it.it_signature it sg);
+  !globals
+
+let print_cmi_global_refs (sg, _) =
+  printf "Globals referenced in signature:\n";
+  Global_module.Name.Set.iter
+    (printf "\t%a\n" Global_module.Name.output)
+    (global_refs_of_signature (Subst.Lazy.force_signature sg))
 
 let print_cmi_infos name crcs kind params global_name_bindings =
   if not !quiet then begin
@@ -594,7 +675,8 @@ let dump_obj_by_kind filename ic obj_kind =
          | Some cmi ->
             print_cmi_infos cmi.Cmi_format.cmi_name cmi.Cmi_format.cmi_crcs
               cmi.Cmi_format.cmi_kind cmi.Cmi_format.cmi_params
-              cmi.Cmi_format.cmi_globals
+              cmi.Cmi_format.cmi_globals;
+            if !global_refs then print_cmi_global_refs cmi.Cmi_format.cmi_sign
        end;
        begin match cmt with
          | None -> ()
@@ -713,6 +795,8 @@ let arg_list = [
     " Print a list of all declarations in the module";
   "-uid-deps", Arg.Set uid_deps,
     " Print the declarations' uids dependencies of the module";
+  "-global-refs", Arg.Set global_refs,
+    " Print the global modules referenced in the signature of a .cmi";
   "-null-crc", Arg.Set no_crc, " Print a null CRC for imported interfaces";
   "-version", Arg.Unit print_version, " Print version and exit";
   "-vnum", Arg.Unit print_version_num, " Print version number and exit";
