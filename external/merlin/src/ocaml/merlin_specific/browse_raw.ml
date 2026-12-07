@@ -399,7 +399,7 @@ let of_pattern_desc (type k) (desc : k pattern_desc) =
   match desc with
   | Tpat_any | Tpat_var _ | Tpat_constant _
   | Tpat_variant (_, None, _)
-  | Tpat_unboxed_bool _ | Tpat_unboxed_unit | Tpat_fun_layout _ -> id_fold
+  | Tpat_unboxed_bool _ | Tpat_unboxed_unit -> id_fold
   | Tpat_alias { pattern = p; _ }
   | Tpat_variant (_, Some p, _)
   | Tpat_addr (_, _, p)
@@ -450,7 +450,8 @@ let rec of_expression_desc loc = function
   | Texp_unboxed_unit
   | Texp_new _
   | Texp_src_pos
-  | Texp_typed_hole -> id_fold
+  | Texp_typed_hole
+  | Texp_fun_layout _ -> id_fold
   | Texp_let (_, vbs, e) -> of_expression e ** list_fold of_value_binding vbs
   | Texp_letmutable (vb, e) -> of_expression e ** of_value_binding vb
   | Texp_function { params; body; ret_mode; _ } ->
