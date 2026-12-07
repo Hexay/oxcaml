@@ -952,6 +952,10 @@ let mk_dshape f =
   "-dshape", Arg.Unit f, " (undocumented)"
 ;;
 
+let mk_dlaws f =
+  "-dlaws", Arg.Unit f, " (undocumented)"
+;;
+
 let mk_dmatchcomp f =
   "-dmatchcomp", Arg.Unit f, " (undocumented)"
 
@@ -1321,6 +1325,7 @@ module type Core_options = sig
   val _dparsetree_loc_ghost_invariants : unit -> unit
   val _dtypedtree : unit -> unit
   val _dshape : unit -> unit
+  val _dlaws : unit -> unit
   val _dtlambda : unit -> unit
   val _dmatchcomp : unit -> unit
   val _drawlambda : unit -> unit
@@ -1707,6 +1712,7 @@ struct
     mk_dparsetree_loc_ghost_invariants F._dparsetree_loc_ghost_invariants;
     mk_dtypedtree F._dtypedtree;
     mk_dshape F._dshape;
+    mk_dlaws F._dlaws;
     mk_dmatchcomp F._dmatchcomp;
     mk_drawlambda F._drawlambda;
     mk_dtlambda F._dtlambda;
@@ -1826,6 +1832,7 @@ struct
     mk_dparsetree_loc_ghost_invariants F._dparsetree_loc_ghost_invariants;
     mk_dtypedtree F._dtypedtree;
     mk_dshape F._dshape;
+    mk_dlaws F._dlaws;
     mk_dtlambda F._dtlambda;
     mk_dmatchcomp F._dmatchcomp;
     mk_drawlambda F._drawlambda;
@@ -2021,6 +2028,7 @@ struct
     mk_dparsetree_loc_ghost_invariants F._dparsetree_loc_ghost_invariants;
     mk_dtypedtree F._dtypedtree;
     mk_dshape F._dshape;
+    mk_dlaws F._dlaws;
     mk_dtlambda F._dtlambda;
     mk_dmatchcomp F._dmatchcomp;
     mk_drawlambda F._drawlambda;
@@ -2197,6 +2205,7 @@ module Make_opttop_options (F : Opttop_options) = struct
     mk_dparsetree_loc_ghost_invariants F._dparsetree_loc_ghost_invariants;
     mk_dtypedtree F._dtypedtree;
     mk_dshape F._dshape;
+    mk_dlaws F._dlaws;
     mk_dtlambda F._dtlambda;
     mk_dmatchcomp F._dmatchcomp;
     mk_drawlambda F._drawlambda;
@@ -2444,6 +2453,7 @@ module Default = struct
     let _dsource = set dump_source
     let _dtypedtree = set dump_typedtree
     let _dshape = set dump_shape
+    let _dlaws = set dump_laws
     let _dmatchcomp = set dump_matchcomp
     let _dunique_ids = set unique_ids
     let _dno_unique_ids = clear unique_ids

@@ -5163,6 +5163,7 @@ let type_implementation target modulename initial_env ast =
           shape;
           signature = simple_sg;
           argument_interface = None;
+          laws = Laws_data.none;
         } (* result is ignored by Compile.implementation *)
       end else begin
         let arg_type =
@@ -5265,6 +5266,7 @@ let type_implementation target modulename initial_env ast =
             shape;
             signature = dclsig;
             argument_interface;
+            laws = Laws_data.none;
           }
         end else begin
           Location.prerr_warning
@@ -5340,7 +5342,8 @@ let type_implementation target modulename initial_env ast =
             coercion;
             shape;
             signature = simple_sg;
-            argument_interface
+            argument_interface;
+            laws = Laws_data.none;
           }
         end
       end
