@@ -17,6 +17,15 @@ open Parsetree
 
 val lident_of_path : Path.t -> Longident.t
 
+type ident_namespace =
+  | Value
+  | Type
+  | Module
+  | Module_type
+  | Class
+  | Class_type
+  | Extension_constructor
+
 type mapper = {
   attribute: mapper -> Typedtree.attribute -> attribute;
   attributes: mapper -> Typedtree.attribute list -> attribute list;
@@ -39,6 +48,10 @@ type mapper = {
   expr: mapper -> Typedtree.expression -> expression;
   extension_constructor: mapper -> Typedtree.extension_constructor
                          -> extension_constructor;
+  (* [ident] excludes constructor names, record fields, binding operators
+     (e.g., [let*]), and the identifiers in kind annotations and attributes. *)
+  ident: mapper -> ident_namespace -> Path.t -> Longident.t Location.loc
+         -> Longident.t Location.loc;
   include_declaration:
     mapper -> Typedtree.include_declaration -> include_declaration;
   include_description:
