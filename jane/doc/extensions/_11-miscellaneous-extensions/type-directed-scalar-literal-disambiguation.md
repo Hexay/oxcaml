@@ -32,3 +32,15 @@ Error: This constant has type "int64_u" but an expression was expected of type
 ```
 
 Disambiguation also works in patterns.
+
+## Type-directed disambiguation of char literals
+
+Char literals may be disambiguated as `uint8_u`.
+```
+let _ : uint8_u = 'a';;
+let is_alpha (x : uint8_u) =
+  match x with
+  | 'a'..'z' | 'A'..'Z' -> true
+  | _ -> false
+;;
+```
