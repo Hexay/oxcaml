@@ -370,6 +370,8 @@ type memory_chunk =
 (** Size in bytes of a memory access for the given chunk type. *)
 val size_of_memory_chunk : memory_chunk -> int
 
+(** The machtype of the value read by a load, or written by a store, using the
+    given chunk. *)
 val machtype_of_memory_chunk : memory_chunk -> machtype
 
 (* These casts compile to a single move instruction. If the operands are
