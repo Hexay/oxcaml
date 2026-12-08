@@ -49,8 +49,8 @@
       (addraset r 15 (- x 1))
       (addraset r 16 (- x -1))
 
-      (addraset r 17 (+ "R":int -8))
-      (addraset r 18 (+ "R":int (- 0 y)))
+      (addraset r 17 (- "R":int 8))
+      (addraset r 18 (- "R":int y))
 
       (addraset r 19 ( * x 2))
       (addraset r 20 ( * 2 x))
